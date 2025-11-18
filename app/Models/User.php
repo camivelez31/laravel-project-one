@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Models\Role;
 
 class User extends Authenticatable
 {
@@ -32,6 +33,27 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
+    // 🔹 Un usuario pertenece a un rol (admin, veterinario, etc.)
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    // 🔹 Preguntar si el usuario tiene un permiso específico
+    public function hasPermission($permissionName)
+    {
+        // Si el usuario no tiene rol, no tiene permisos
+        if (!$this->role) {
+            return false;
+        }
+
+        // Busca entre los permisos del rol si existe el nombre que pedimos
+        return $this->role
+                    ->permissions()
+                    ->where('name', $permissionName)
+                    ->exists();
+    }
 
     /**
      * Get the attributes that should be cast.
